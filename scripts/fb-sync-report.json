@@ -1,6 +1,6 @@
 {
-  "added": 1,
-  "skipped_shared": 12,
+  "added": 3,
+  "skipped_shared": 11,
   "checked": 75,
   "pages_scanned": 3,
   "backfill": false,
@@ -10,16 +10,26 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161922,
+    "followers": 161926,
     "followersK": 161,
-    "updatedAt": "2026-12-01T08:06:34.437116+00:00",
+    "updatedAt": "2026-12-02T07:23:27.660825+00:00",
     "pageId": "367355370015900"
   },
   "articles": [
     {
-      "id": "wei-6662",
-      "title": "SAVE เก็บไว้ด้วยครับ",
-      "url": "https://www.facebook.com/1409584711201780/posts/1577165067777076"
+      "id": "wei-6663",
+      "title": "วันนี้ Early Bird วันสุดท้าย ‼",
+      "url": "https://www.facebook.com/1409584711201780/posts/1577608851066031"
+    },
+    {
+      "id": "wei-6664",
+      "title": "รับวิเคราะห์ดวง @1000",
+      "url": "https://www.facebook.com/1409584711201780/posts/1577681597725423"
+    },
+    {
+      "id": "wei-6665",
+      "title": "เมื่อวาน ฤกษ์ปลอดภัย ตกไป 1 ฤกษ์ คือ 27 ธค",
+      "url": "https://www.facebook.com/1409584711201780/posts/1578398394320410"
     }
   ],
   "dry_run": false
