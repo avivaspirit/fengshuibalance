@@ -1,6 +1,6 @@
 {
   "added": 3,
-  "skipped_shared": 11,
+  "skipped_shared": 10,
   "checked": 75,
   "pages_scanned": 3,
   "backfill": false,
@@ -10,26 +10,26 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161926,
+    "followers": 161943,
     "followersK": 161,
-    "updatedAt": "2026-12-02T07:23:27.660825+00:00",
+    "updatedAt": "2026-12-03T09:35:43.973746+00:00",
     "pageId": "367355370015900"
   },
   "articles": [
     {
-      "id": "wei-6663",
-      "title": "วันนี้ Early Bird วันสุดท้าย ‼",
-      "url": "https://www.facebook.com/1409584711201780/posts/1577608851066031"
+      "id": "wei-6666",
+      "title": "บทความจาก Fengshui Balance",
+      "url": "https://www.facebook.com/1409584711201780/posts/1578763717617211"
     },
     {
-      "id": "wei-6664",
+      "id": "wei-6667",
       "title": "รับวิเคราะห์ดวง @1000",
-      "url": "https://www.facebook.com/1409584711201780/posts/1577681597725423"
+      "url": "https://www.facebook.com/1409584711201780/posts/1578880494272200"
     },
     {
-      "id": "wei-6665",
-      "title": "เมื่อวาน ฤกษ์ปลอดภัย ตกไป 1 ฤกษ์ คือ 27 ธค",
-      "url": "https://www.facebook.com/1409584711201780/posts/1578398394320410"
+      "id": "wei-6668",
+      "title": "สวัสดีค่ะ สอบถามเรื่องตลับเมตร",
+      "url": "https://www.facebook.com/1409584711201780/posts/1579665300860386"
     }
   ],
   "dry_run": false
