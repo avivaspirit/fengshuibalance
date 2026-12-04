@@ -1,8 +1,8 @@
 {
-  "added": 3,
-  "skipped_shared": 10,
-  "checked": 75,
-  "pages_scanned": 3,
+  "added": 0,
+  "skipped_shared": 6,
+  "checked": 50,
+  "pages_scanned": 2,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -10,27 +10,11 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161953,
+    "followers": 161960,
     "followersK": 161,
-    "updatedAt": "2026-12-04T07:01:25.110716+00:00",
+    "updatedAt": "2026-12-04T16:31:17.204437+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [
-    {
-      "id": "wei-6669",
-      "title": "วิธีการใช้ Lucky Planner",
-      "url": "https://www.facebook.com/1409584711201780/posts/1579897894170460"
-    },
-    {
-      "id": "wei-6670",
-      "title": "รับวิเคราะห์ดวง @1000",
-      "url": "https://www.facebook.com/1409584711201780/posts/1579933950833521"
-    },
-    {
-      "id": "wei-6671",
-      "title": "ทิศห้ามเฉพาะ ธันวาคม",
-      "url": "https://www.facebook.com/1409584711201780/posts/1580526484107601"
-    }
-  ],
+  "articles": [],
   "dry_run": false
 }
