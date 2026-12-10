@@ -1,5 +1,5 @@
 {
-  "added": 3,
+  "added": 1,
   "skipped_shared": 7,
   "checked": 75,
   "pages_scanned": 3,
@@ -10,26 +10,16 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161952,
+    "followers": 161949,
     "followersK": 161,
-    "updatedAt": "2026-12-09T13:54:55.649679+00:00",
+    "updatedAt": "2026-12-10T04:47:38.184096+00:00",
     "pageId": "367355370015900"
   },
   "articles": [
     {
-      "id": "wei-6678",
-      "title": "หาทิศตั้งสุสานให้ลูกค้า",
-      "url": "https://www.facebook.com/1409584711201780/posts/1586977080129208"
-    },
-    {
-      "id": "wei-6679",
-      "title": "คืนนี้ 22.00",
-      "url": "https://www.facebook.com/1409584711201780/posts/1587184050108511"
-    },
-    {
-      "id": "wei-6680",
-      "title": "รับวิเคราะห์ดวง @1000",
-      "url": "https://www.facebook.com/1409584711201780/posts/1587231586770424"
+      "id": "wei-6681",
+      "title": "New Moon Meditation_Dec 2026",
+      "url": "https://www.facebook.com/1409584711201780/videos/2437860770358031"
     }
   ],
   "dry_run": false
