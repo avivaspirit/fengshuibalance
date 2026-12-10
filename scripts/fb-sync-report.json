@@ -1,6 +1,6 @@
 {
-  "added": 1,
-  "skipped_shared": 7,
+  "added": 2,
+  "skipped_shared": 6,
   "checked": 75,
   "pages_scanned": 3,
   "backfill": false,
@@ -10,16 +10,21 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161949,
+    "followers": 161946,
     "followersK": 161,
-    "updatedAt": "2026-12-10T04:47:38.184096+00:00",
+    "updatedAt": "2026-12-10T21:37:25.423652+00:00",
     "pageId": "367355370015900"
   },
   "articles": [
     {
-      "id": "wei-6681",
-      "title": "New Moon Meditation_Dec 2026",
-      "url": "https://www.facebook.com/1409584711201780/videos/2437860770358031"
+      "id": "wei-6682",
+      "title": "เดือนนี้ เป็นเดือนหาฤกษ์คลอดยากที่สุด",
+      "url": "https://www.facebook.com/1409584711201780/posts/1588153850011531"
+    },
+    {
+      "id": "wei-6683",
+      "title": "รับวิเคราะห์ดวง @1000",
+      "url": "https://www.facebook.com/1409584711201780/posts/1588387746654808"
     }
   ],
   "dry_run": false
