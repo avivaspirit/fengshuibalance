@@ -1,6 +1,6 @@
 {
   "added": 2,
-  "skipped_shared": 6,
+  "skipped_shared": 7,
   "checked": 75,
   "pages_scanned": 3,
   "backfill": false,
@@ -10,21 +10,21 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161946,
+    "followers": 161947,
     "followersK": 161,
-    "updatedAt": "2026-12-10T21:37:25.423652+00:00",
+    "updatedAt": "2026-12-11T11:14:46.480487+00:00",
     "pageId": "367355370015900"
   },
   "articles": [
     {
-      "id": "wei-6682",
-      "title": "เดือนนี้ เป็นเดือนหาฤกษ์คลอดยากที่สุด",
-      "url": "https://www.facebook.com/1409584711201780/posts/1588153850011531"
+      "id": "wei-6684",
+      "title": "กำลังปรับปรุง​ขั้นสุดท้ายครับ",
+      "url": "https://www.facebook.com/1409584711201780/posts/1589186609908255"
     },
     {
-      "id": "wei-6683",
-      "title": "รับวิเคราะห์ดวง @1000",
-      "url": "https://www.facebook.com/1409584711201780/posts/1588387746654808"
+      "id": "wei-6685",
+      "title": "สุสานคนเป็นครอบครัวเรียงกันยาว",
+      "url": "https://www.facebook.com/1409584711201780/posts/1589284206565162"
     }
   ],
   "dry_run": false
