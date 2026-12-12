@@ -1,5 +1,5 @@
 {
-  "added": 2,
+  "added": 1,
   "skipped_shared": 7,
   "checked": 75,
   "pages_scanned": 3,
@@ -10,21 +10,16 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161947,
+    "followers": 161944,
     "followersK": 161,
-    "updatedAt": "2026-12-11T11:14:46.480487+00:00",
+    "updatedAt": "2026-12-12T04:46:29.797793+00:00",
     "pageId": "367355370015900"
   },
   "articles": [
     {
-      "id": "wei-6684",
-      "title": "กำลังปรับปรุง​ขั้นสุดท้ายครับ",
-      "url": "https://www.facebook.com/1409584711201780/posts/1589186609908255"
-    },
-    {
-      "id": "wei-6685",
-      "title": "สุสานคนเป็นครอบครัวเรียงกันยาว",
-      "url": "https://www.facebook.com/1409584711201780/posts/1589284206565162"
+      "id": "wei-6686",
+      "title": "ภรรยาอุปถัมภ์น้องอยู่ครับ",
+      "url": "https://www.facebook.com/1409584711201780/posts/1590218256471757"
     }
   ],
   "dry_run": false
