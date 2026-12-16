@@ -1,8 +1,8 @@
 {
-  "added": 0,
-  "skipped_shared": 5,
-  "checked": 50,
-  "pages_scanned": 2,
+  "added": 1,
+  "skipped_shared": 8,
+  "checked": 75,
+  "pages_scanned": 3,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -10,11 +10,17 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161959,
+    "followers": 161957,
     "followersK": 161,
-    "updatedAt": "2026-12-16T02:13:52.748214+00:00",
+    "updatedAt": "2026-12-16T06:50:53.256662+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [],
+  "articles": [
+    {
+      "id": "wei-6693",
+      "title": "พระคุณแม่แห่งแผ่นดิน",
+      "url": "https://www.facebook.com/1409584711201780/posts/1594848589342057"
+    }
+  ],
   "dry_run": false
 }
