@@ -64,6 +64,19 @@ jobs:
       - name: Regenerate sitemap.xml and robots.txt
         run: python scripts/generate-sitemap.py
 
+      # articles-full.js is a DATA file that changes every sync, but Vercel forces
+      # max-age=14400 (4h) on static files regardless of vercel.json. Pointing the
+      # loader at a content-hashed URL (?v=<sha>) guarantees every visitor fetches
+      # the fresh file immediately after deploy, instead of up to 4h later.
+      - name: Bump articles-full.js cache-bust to its content hash
+        run: |
+          HASH=$(git hash-object articles-full.js | cut -c1-10)
+          for F in script.js article-enhancements.js; do
+            sed -i -E "s|(articles-full\.js)\?v=[0-9a-z]+|\1?v=${HASH}|g" "$F"
+          done
+          echo "articles-full.js?v=${HASH}"
+          grep -n "articles-full.js?v=" script.js article-enhancements.js
+
       - name: Commit and push if changed
         id: commit
         run: |
@@ -72,7 +85,7 @@ jobs:
           # Defensive: strip any regenerated __pycache__ from the index + worktree
           git rm -r --cached --ignore-unmatch 'scripts/__pycache__/' >/dev/null 2>&1 || true
           git clean -fdX scripts/ >/dev/null 2>&1 || true
-          git add articles-full.js articles.js articles/ scripts/fb-sync-state.json scripts/fb-sync-report.json sitemap.xml sitemap-main.xml sitemap-articles.xml robots.txt page-stats.json
+          git add articles-full.js articles.js articles/ script.js article-enhancements.js scripts/fb-sync-state.json scripts/fb-sync-report.json sitemap.xml sitemap-main.xml sitemap-articles.xml robots.txt page-stats.json
           if git diff --staged --quiet; then
             echo "No sync changes"
             echo "changed=false" >> $GITHUB_OUTPUT
