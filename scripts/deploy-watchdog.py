@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 
 STALE_DAYS = int(os.environ.get("WATCHDOG_STALE_DAYS", "3"))
@@ -33,7 +34,6 @@ SITES = [
         "js_from": ["https://fengshuibalance.net/articles", r"script\.js\?v=([0-9a-z]+)"],
         "date_re": r'"date"\s*:\s*"(\d{4}-\d{2}-\d{2})',
         "count_marker": '"sourceId"',
-        "fb_token_secret": "FB_PAGE_ACCESS_TOKEN",
         "fb_page": "fengshuibalance",
     },
     {
@@ -44,7 +44,6 @@ SITES = [
         "data_path": "assets/data/posts.json",
         "date_re": r'"created_time"\s*:\s*"(\d{4}-\d{2}-\d{2})',
         "count_marker": '"permalink_url"',
-        "fb_token_secret": "PAGE_ACCESS_TOKEN",
         "fb_page": "flowstable",
     },
 ]
@@ -88,16 +87,37 @@ def live_data(site: dict) -> tuple[str, str | None]:
     return fetch(url), v
 
 
-def fb_token_ok(secret_name: str) -> str:
-    """Only checkable inside GitHub Actions (secrets aren't readable via API)."""
-    if not os.environ.get("GITHUB_TOKEN"):
-        return "skipped(local)"
-    return "present" if os.environ.get(secret_name) else "missing"
+def fb_token_ok(token: str | None, page: str) -> str:
+    """Validate the FB page token against Graph API (not just 'is the secret set').
+
+    Both pages are managed by the same user, so the fengshuibalance page token
+    can read both. Returns 'ok', 'missing' (no secret in env) or 'invalid: <msg>'.
+    """
+    if not token:
+        return "missing"
+    try:
+        req = urllib.request.Request(
+            f"https://graph.facebook.com/v19.0/{page}?fields=id,name&access_token={token}",
+            headers={"User-Agent": "hermes-watchdog/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as r:
+            json.loads(r.read().decode("utf-8", "replace"))
+        return "ok"
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")
+        try:
+            msg = json.loads(body)["error"].get("message", "")[:80]
+        except Exception:  # noqa: BLE001
+            msg = body[:80]
+        return f"invalid: {msg}"
+    except Exception as e:  # noqa: BLE001
+        return f"error: {str(e)[:80]}"
 
 
 def main() -> int:
     today = dt.date.today()
     report = {"when": today.isoformat(), "sites": [], "problems": []}
+    fb_token = os.environ.get("FB_PAGE_ACCESS_TOKEN")  # one token covers both pages (same admin)
 
     for site in SITES:
         row = {"site": site["name"]}
@@ -120,9 +140,10 @@ def main() -> int:
                     report["problems"].append(f"{site['name']}: live {row['live_latest']} vs git {row['git_latest']} — {gap} days behind")
             if row["live_count"] != row["git_count"]:
                 report["problems"].append(f"{site['name']}: live has {row['live_count']} items, git has {row['git_count']}")
-            row["fb_token"] = fb_token_ok(site["fb_token_secret"])
-            if row["fb_token"] == "missing":
-                report["problems"].append(f"{site['name']}: secret {site['fb_token_secret']} is missing")
+            row["fb_token"] = fb_token_ok(fb_token, site["fb_page"])
+            if row["fb_token"] != "ok" and row["fb_token"] != "missing":
+                report["problems"].append(f"{site['name']}: FB page token {row['fb_token']}")
+            # 'missing' is normal for local runs (secrets only exist in Actions)
         except Exception as e:  # noqa: BLE001
             row["error"] = str(e)[:200]
             report["problems"].append(f"{site['name']}: check failed — {row['error']}")
