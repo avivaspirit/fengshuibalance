@@ -1,0 +1,118 @@
+name: Deploy drift watchdog
+
+# Cloud-side safety net. Survives a PC change: nothing here depends on the
+# local machine. If live drifts from git for > WATCHDOG_STALE_DAYS, or the FB
+# token secret disappears, it opens (or updates) a GitHub Issue so the owner
+# gets an email notification from GitHub itself.
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"   # every 6 hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: deploy-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      status: ${{ steps.run.outputs.status }}
+    steps:
+      - name: Checkout (scripts only)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/deploy-watchdog.py
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run watchdog
+        id: run
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          PAGE_ACCESS_TOKEN: ${{ secrets.PAGE_ACCESS_TOKEN }}
+          WATCHDOG_STALE_DAYS: "3"
+        run: |
+          set +e
+          python scripts/deploy-watchdog.py | tee watchdog.json
+          code=${PIPESTATUS[0]}
+          echo "status=$(python -c 'import json;print(json.load(open("watchdog.json"))["status"])')" >> "$GITHUB_OUTPUT"
+          echo "watchdog exit=$code (1 = drift, which is expected to alert below)"
+          exit 0   # the job is green; the *issue* is the alert, so the run history stays readable
+
+      - name: Open / update drift issue
+        if: steps.run.outputs.status == 'DRIFT'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = JSON.parse(fs.readFileSync('watchdog.json', 'utf8'));
+            const title = '🚨 Deploy drift: website is not updating';
+            const body = [
+              'The deploy watchdog detected that **live is behind git** (or a sync input is missing).',
+              'A green "Facebook article sync" run does NOT mean the site deployed.',
+              '',
+              '## Problems',
+              ...report.problems.map(p => `- ${p}`),
+              '',
+              '## Detail',
+              '```json',
+              JSON.stringify(report.sites, null, 2),
+              '```',
+              '',
+              `Checked: ${report.when}`,
+              '',
+              '## Fix checklist',
+              '1. Compare `max(date)` live vs git (above).',
+              '2. Vercel → project → Settings → Git: is the repo still linked to `main`?',
+              '3. Latest Vercel deployment `readyState` — did the last push deploy?',
+              '4. If the FB token secret is missing: refresh page token, `gh secret set`.',
+              '5. Manual fallback: `vercel --prod --yes --force --archive=tgz` from a logged-in CLI.',
+            ].join('\n');
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', labels: 'deploy-drift',
+            });
+            if (open.length) {
+              await github.rest.issues.update({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: open[0].number, body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo,
+                title, body, labels: ['deploy-drift'],
+              });
+            }
+
+      - name: Auto-close resolved drift issue
+        if: steps.run.outputs.status == 'OK'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', labels: 'deploy-drift',
+            });
+            for (const it of open) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: it.number,
+                body: '✅ Live matches git again — auto-closing.',
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: it.number, state: 'closed',
+              });
+            }

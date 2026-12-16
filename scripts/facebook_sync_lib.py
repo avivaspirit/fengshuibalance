@@ -104,10 +104,27 @@ def build_preview_articles(articles: list[dict], limit: int = 30) -> list[dict]:
     return preview
 
 
+def compact_for_client(article: dict) -> dict:
+    """Drop keys no runtime code reads, so the client bundle stops growing with
+    dead weight. Verified Dec 16, 2026 against script.js / article-enhancements.js
+    / generate-article-page.py:
+      - imageType: never read anywhere.
+      - recommended: only read as a truthy flag -> omit when falsy.
+      - recommendedRank: only meaningful for recommended items -> omit otherwise.
+    sourceId/tags/metrics/body are all consumed (sync dedupe, search, cards,
+    dialog) and MUST stay.
+    """
+    out = {k: v for k, v in article.items() if k != "imageType"}
+    if not out.get("recommended"):
+        out.pop("recommended", None)
+        out.pop("recommendedRank", None)
+    return out
+
+
 def save_articles(articles: list[dict]) -> None:
-    payload = json.dumps(articles, ensure_ascii=False, separators=(",", ":"))
+    payload = json.dumps([compact_for_client(a) for a in articles], ensure_ascii=False, separators=(",", ":"))
     ARTICLES_JS.write_text(f"window.FENGSHUI_ARTICLES_FULL = {payload};\n", encoding="utf-8", newline="\n")
-    preview_payload = json.dumps(build_preview_articles(articles), ensure_ascii=False, separators=(",", ":"))
+    preview_payload = json.dumps([compact_for_client(a) for a in build_preview_articles(articles)], ensure_ascii=False, separators=(",", ":"))
     ARTICLES_PREVIEW_JS.write_text(f"window.FENGSHUI_ARTICLES = {preview_payload};\n", encoding="utf-8", newline="\n")
 
 
