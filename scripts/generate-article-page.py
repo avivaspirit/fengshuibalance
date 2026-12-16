@@ -196,7 +196,7 @@ def render_article_html(article: dict, enrich) -> str:
     <footer class="site-footer">
       <p>Fengshui Balance - <span>ฮวงจุ้ย สมดุลแห่งธรรมชาติ</span></p>
     </footer>
-    <script src="../article-enhancements.js?v=20260608"></script>
+    <script src="../article-enhancements.js?v=20261215a"></script>
   </body>
 </html>
 """

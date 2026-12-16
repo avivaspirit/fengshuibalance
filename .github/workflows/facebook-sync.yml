@@ -74,6 +74,11 @@ jobs:
           for F in script.js article-enhancements.js; do
             sed -i -E "s|(articles-full\.js)\?v=[0-9a-z]+|\1?v=${HASH}|g" "$F"
           done
+          # Keep the article-page generator template pointing at the same
+          # article-enhancements.js version as the 6,6xx existing pages, so newly
+          # synced articles don't ship with a stale JS reference.
+          AEV=$(grep -ohE 'article-enhancements\.js\?v=[0-9a-z]+' articles/wei-001.html | head -1 | sed -E 's/.*\?v=//')
+          sed -i -E "s|(article-enhancements\.js)\?v=[0-9a-z]+|\1?v=${AEV}|g" scripts/generate-article-page.py
           echo "articles-full.js?v=${HASH}"
           grep -n "articles-full.js?v=" script.js article-enhancements.js
 
@@ -85,7 +90,7 @@ jobs:
           # Defensive: strip any regenerated __pycache__ from the index + worktree
           git rm -r --cached --ignore-unmatch 'scripts/__pycache__/' >/dev/null 2>&1 || true
           git clean -fdX scripts/ >/dev/null 2>&1 || true
-          git add articles-full.js articles.js articles/ script.js article-enhancements.js scripts/fb-sync-state.json scripts/fb-sync-report.json sitemap.xml sitemap-main.xml sitemap-articles.xml robots.txt page-stats.json
+          git add articles-full.js articles.js articles/ script.js article-enhancements.js scripts/generate-article-page.py scripts/fb-sync-state.json scripts/fb-sync-report.json sitemap.xml sitemap-main.xml sitemap-articles.xml robots.txt page-stats.json
           if git diff --staged --quiet; then
             echo "No sync changes"
             echo "changed=false" >> $GITHUB_OUTPUT
