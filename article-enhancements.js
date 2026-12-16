@@ -379,7 +379,7 @@
 
     // Load articles-full.js data to find related
     var script = document.createElement("script");
-    script.src = "../articles-full.js?v=d71d189d75";
+    script.src = "../articles-full.js?v=9ca6b0c724";
     script.onload = function() {
       if (!window.FENGSHUI_ARTICLES_FULL) return;
       var all = window.FENGSHUI_ARTICLES_FULL;
