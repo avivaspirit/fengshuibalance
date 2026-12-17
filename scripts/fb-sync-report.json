@@ -1,5 +1,5 @@
 {
-  "added": 2,
+  "added": 1,
   "skipped_shared": 8,
   "checked": 75,
   "pages_scanned": 3,
@@ -10,21 +10,16 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161962,
+    "followers": 161960,
     "followersK": 161,
-    "updatedAt": "2026-12-16T18:30:54.558699+00:00",
+    "updatedAt": "2026-12-17T01:12:29.190659+00:00",
     "pageId": "367355370015900"
   },
   "articles": [
     {
-      "id": "wei-6694",
-      "title": "รับวิเคราะห์ดวง @1000",
-      "url": "https://www.facebook.com/1409584711201780/posts/1595130599313856"
-    },
-    {
-      "id": "wei-6695",
-      "title": "คิวว่าง งานฮวงจุ้ย เชียงราย",
-      "url": "https://www.facebook.com/1409584711201780/posts/1595226902637559"
+      "id": "wei-6696",
+      "title": "ช่วงมีมีดูดวง ดูฤกษ์ ให้คนต่างประเทศ",
+      "url": "https://www.facebook.com/1409584711201780/posts/1595659069261009"
     }
   ],
   "dry_run": false
