@@ -41,13 +41,12 @@ jobs:
           FENGSHUI_ID: ${{ secrets.FB_PAGE_ID }}
           FLOW_TOKEN: ${{ secrets.FLOW_PAGE_ACCESS_TOKEN }}
           MIRACLES_TOKEN: ${{ secrets.MIRACLES_PAGE_ACCESS_TOKEN }}
+          BRAND: ${{ github.event.inputs.brand }}
+          MSG: ${{ github.event.inputs.message }}
+          IMG: ${{ github.event.inputs.image_url }}
+          DRY: ${{ github.event.inputs.dry_run }}
         run: |
-          BRAND="${{ github.event.inputs.brand }}"
-          MSG="${{ github.event.inputs.message }}"
-          IMG="${{ github.event.inputs.image_url }}"
-          DRY="${{ github.event.inputs.dry_run }}"
-
-          case $BRAND in
+          case "$BRAND" in
             aviva)    TOKEN="$AVIVA_TOKEN";  PAGE_ID="$AVIVA_ID" ;;
             fengshui) TOKEN="$FENGSHUI_TOKEN"; PAGE_ID="$FENGSHUI_ID" ;;
             flow)     TOKEN="$FLOW_TOKEN";     PAGE_ID="914737241717875" ;;

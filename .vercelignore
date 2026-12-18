@@ -1,0 +1,6 @@
+scripts/
+.github/
+AGENTS.md
+.env
+.env.example
+*.bak.json

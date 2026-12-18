@@ -1,19 +1,29 @@
+const crypto = require("crypto");
+
+function safeEqual(a, b) {
+  if (!a || !b) return false;
+  const bufA = Buffer.from(String(a), "utf8");
+  const bufB = Buffer.from(String(b), "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 /** @vercel/node — CommonJS handler for static-site + /api routes */
 module.exports = async function handler(req, res) {
   try {
-    if (req.method !== "POST" && req.method !== "GET") {
+    if (req.method !== "POST") {
       res.setHeader("Content-Type", "application/json");
       res.statusCode = 405;
       res.end(JSON.stringify({ error: "Method not allowed" }));
       return;
     }
 
-    const secret = req.headers["x-sync-secret"] || (req.query && req.query.secret) || "";
+    const secret = req.headers["x-sync-secret"] || "";
     const authHeader = req.headers.authorization || "";
     const cronSecret = process.env.CRON_SECRET || process.env.SYNC_SECRET || "";
     const authorized =
-      (cronSecret && authHeader === "Bearer " + cronSecret) ||
-      (process.env.SYNC_SECRET && secret === process.env.SYNC_SECRET);
+      (cronSecret && safeEqual(authHeader, "Bearer " + cronSecret)) ||
+      (process.env.SYNC_SECRET && safeEqual(secret, process.env.SYNC_SECRET));
 
     if (!authorized) {
       res.setHeader("Content-Type", "application/json");
@@ -39,9 +49,10 @@ module.exports = async function handler(req, res) {
 
       if (!response.ok) {
         const detail = await response.text();
+        console.error("GitHub dispatch failed:", response.status, detail);
         res.setHeader("Content-Type", "application/json");
         res.statusCode = 502;
-        res.end(JSON.stringify({ error: "GitHub dispatch failed", detail: detail }));
+        res.end(JSON.stringify({ error: "GitHub dispatch failed" }));
         return;
       }
 
@@ -63,18 +74,13 @@ module.exports = async function handler(req, res) {
       JSON.stringify({
         ok: true,
         queued: false,
-        message:
-          "Set GITHUB_TOKEN and GITHUB_REPO on Vercel to auto-run sync. GitHub Actions also runs every 2 hours.",
+        message: "Sync dispatch is not configured.",
       })
     );
   } catch (error) {
+    console.error("facebook-sync handler error:", error);
     res.setHeader("Content-Type", "application/json");
     res.statusCode = 500;
-    res.end(
-      JSON.stringify({
-        error: "Handler error",
-        detail: error && error.message ? error.message : String(error),
-      })
-    );
+    res.end(JSON.stringify({ error: "Internal server error" }));
   }
 };

@@ -12,9 +12,11 @@ GA_SNIPPET = '''<!-- Google tag (gtag.js) -->
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-30SJEY0LYC');
+  gtag('config', 'G-0ECKJR4VDH');
 </script>'''
 
-MARKER = 'G-30SJEY0LYC'
+PRIMARY_ID = 'G-30SJEY0LYC'
+SECONDARY_ID = 'G-0ECKJR4VDH'
 articles_dir = os.path.join(os.path.dirname(__file__), '..', 'articles')
 count = 0
 skipped = 0
@@ -29,11 +31,19 @@ for fname in sorted(os.listdir(articles_dir)):
     try:
         with open(fpath, 'r', encoding='utf-8') as f:
             html = f.read()
-        if MARKER in html:
+        if PRIMARY_ID in html and SECONDARY_ID in html:
             skipped += 1
             continue
-        html = html.replace('</head>', GA_SNIPPET + '\n</head>')
-        with open(fpath, 'w', encoding='utf-8') as f:
+        if PRIMARY_ID in html:
+            target = f"gtag('config', '{PRIMARY_ID}');"
+            if target not in html:
+                errors += 1
+                print(f'  ERROR: {fname}: unexpected gtag layout')
+                continue
+            html = html.replace(target, f"{target}\n  gtag('config', '{SECONDARY_ID}');", 1)
+        else:
+            html = html.replace('</head>', GA_SNIPPET + '\n</head>', 1)
+        with open(fpath, 'w', encoding='utf-8', newline='\n') as f:
             f.write(html)
         count += 1
         if count % 500 == 0:

@@ -31,6 +31,22 @@ SHARED_STATUS_TYPES = {
     "shared",
 }
 
+MIN_ARTICLE_CHARS = 120
+MIN_VIDEO_CAPTION_CHARS = 15
+VIDEO_ATTACHMENT_TYPES = {
+    "video",
+    "video_inline",
+    "video_direct_response",
+    "video_autoplay",
+}
+# Short booking/schedule/promo-only notices that pollute the article library.
+JUNK_SYNC_PATTERNS = (
+    re.compile(r"^รับวิเคราะห์ดวง\s*@", re.IGNORECASE),
+    re.compile(r"^คิวว่าง\b|^คิวงาน|^คิว\s*#|^คิว\s*งาน", re.IGNORECASE),
+    re.compile(r"^บริจาค|^ส่ง\s*Slip|^อย่าส่ง\s*Slip", re.IGNORECASE),
+    re.compile(r"งด\s*Share|โพสต์ภายใน", re.IGNORECASE),
+)
+
 POST_FIELDS = ",".join(
     [
         "id",
@@ -71,14 +87,30 @@ def _article_num(article: dict) -> int:
     return int(m.group(1)) if m else 0
 
 
+def normalize_text(text: str) -> str:
+    return re.sub(r"\s+", " ", (text or "").strip())
+
+
+def is_substantive_article(article: dict) -> bool:
+    if article.get("videoUrl"):
+        return True
+    text = normalize_text(article.get("body", ""))
+    if len(text) < MIN_ARTICLE_CHARS:
+        return False
+    if len(text) < 400 and any(pat.search(text) for pat in JUNK_SYNC_PATTERNS):
+        return False
+    return True
+
+
 def build_preview_articles(articles: list[dict], limit: int = 30) -> list[dict]:
     """Build lightweight initial bundle with recommended picks, newest synced posts, and top popular posts."""
     recommended = sorted(
         [a for a in articles if a.get("recommended")],
         key=lambda a: a.get("recommendedRank", 999),
     )
+    substantive = [a for a in articles if is_substantive_article(a)]
     newest = sorted(
-        articles,
+        substantive or articles,
         key=lambda a: (a.get("date") or "", _article_num(a)),
         reverse=True,
     )[:12]
@@ -273,6 +305,50 @@ def is_original_page_post(post: dict, page_id: str) -> bool:
     return bool(message or has_original_media)
 
 
+def pick_video_url(post: dict) -> str:
+    """Return an https video URL if the FB post has a video attachment, else empty string."""
+    for attachment in (post.get("attachments") or {}).get("data", []):
+        att_type = (attachment.get("type") or "").lower()
+        media_type = (attachment.get("media_type") or "").lower()
+        if att_type in VIDEO_ATTACHMENT_TYPES or media_type == "video":
+            candidate = (attachment.get("url") or post.get("permalink_url") or "").strip()
+            parsed = urllib.parse.urlparse(candidate)
+            if parsed.scheme == "https" and parsed.netloc:
+                return candidate
+    return ""
+
+
+def _attachment_text(post: dict) -> str:
+    for attachment in (post.get("attachments") or {}).get("data", []):
+        for key in ("title", "description"):
+            val = normalize_text(attachment.get(key) or "")
+            if val:
+                return val
+    return ""
+
+
+def skip_reason_for_post(post: dict, existing_bodies: set[str]) -> str | None:
+    """Return a short reason string to skip thin/empty/duplicate posts, or None to import."""
+    message = normalize_text(post.get("message") or "")
+    video_url = pick_video_url(post)
+    if video_url:
+        caption = message or _attachment_text(post)
+        if len(caption) < MIN_VIDEO_CAPTION_CHARS:
+            return "thin_video"
+        return None
+
+    if not message:
+        return "empty_text"
+    if len(message) < MIN_ARTICLE_CHARS:
+        return "thin_text"
+    # Keep long educational posts even if they mention booking; skip short promo/queue notices.
+    if len(message) < 400 and any(pat.search(message) for pat in JUNK_SYNC_PATTERNS):
+        return "promo_or_schedule"
+    if message in existing_bodies:
+        return "duplicate_body"
+    return None
+
+
 def pick_image(post: dict) -> str:
     for attachment in (post.get("attachments") or {}).get("data", []):
         media = attachment.get("media") or {}
@@ -315,7 +391,9 @@ def guess_seo_keyword(message: str) -> str:
 
 
 def build_article(post: dict, article_id: str, enrich) -> dict:
-    message = (post.get("message") or "").strip() or "บทความจาก Fengshui Balance"
+    raw_message = (post.get("message") or "").strip()
+    video_url = pick_video_url(post)
+    message = raw_message or (_attachment_text(post) if video_url else "") or "บทความจาก Fengshui Balance"
     created = post.get("created_time") or datetime.now(timezone.utc).isoformat()
     date = created[:10]
     permalink = post.get("permalink_url") or f"https://www.facebook.com/{post.get('id')}"
@@ -333,6 +411,8 @@ def build_article(post: dict, article_id: str, enrich) -> dict:
         "metrics": post_metrics(post),
         "body": message,
     }
+    if video_url:
+        article["videoUrl"] = video_url
     article["tags"] = enrich.assign_tags(article)
     article["title"] = enrich.refine_title(article)
     return article
@@ -423,8 +503,11 @@ def sync_new_posts(
     page_stats = sync_page_stats(page_id, token, dry_run=dry_run)
     enrich = load_enrich_module()
     articles = load_articles()
-    existing_ids = {article.get("sourceId") for article in articles if article.get("sourceId")}
     state = load_state()
+    existing_ids = {article.get("sourceId") for article in articles if article.get("sourceId")} | set(
+        state.get("known_source_ids") or []
+    )
+    existing_bodies = {normalize_text(a.get("body", "")) for a in articles if a.get("body")}
 
     candidates, skipped_shared, checked, pages_scanned = collect_candidates(
         page_id,
@@ -436,20 +519,29 @@ def sync_new_posts(
     )
 
     added: list[dict] = []
+    skipped_thin: dict[str, int] = {}
     for post in reversed(candidates):
+        reason = skip_reason_for_post(post, existing_bodies)
+        if reason:
+            skipped_thin[reason] = skipped_thin.get(reason, 0) + 1
+            existing_ids.add(post["id"])
+            continue
+
         article_id = next_article_id(articles)
         article = build_article(post, article_id, enrich)
         added.append(article)
         articles.append(article)
         existing_ids.add(post["id"])
+        existing_bodies.add(normalize_text(article.get("body", "")))
 
         if not dry_run:
             html_path = ARTICLES_DIR / f"{article_id}.html"
             html_path.write_text(render_article_html(article, enrich), encoding="utf-8", newline="\n")
             enrich.update_html(article)
 
-    if added and not dry_run:
-        save_articles(articles)
+    if (added or skipped_thin) and not dry_run:
+        if added:
+            save_articles(articles)
         state["last_sync_at"] = datetime.now(timezone.utc).isoformat()
         state["known_source_ids"] = sorted(existing_ids)
         save_state(state)
@@ -457,6 +549,7 @@ def sync_new_posts(
     return {
         "added": len(added),
         "skipped_shared": skipped_shared,
+        "skipped_thin": skipped_thin,
         "checked": checked,
         "pages_scanned": pages_scanned,
         "backfill": backfill,

@@ -30,14 +30,21 @@ jobs:
           FENGSHUI_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
           FLOW_TOKEN: ${{ secrets.FLOW_PAGE_ACCESS_TOKEN }}
           MIRACLES_TOKEN: ${{ secrets.MIRACLES_PAGE_ACCESS_TOKEN }}
+          BRAND: ${{ github.event.inputs.brand }}
+          POST_ID: ${{ github.event.inputs.post_id }}
         run: |
-          BRAND="${{ github.event.inputs.brand }}"
-          POST_ID="${{ github.event.inputs.post_id }}"
-          case $BRAND in
+          if ! [[ "$POST_ID" =~ ^[0-9]+_[0-9]+$ ]]; then
+            echo "❌ Invalid post_id format (expected numeric PAGEID_POSTID)"
+            exit 1
+          fi
+          case "$BRAND" in
             aviva) TOKEN="$AVIVA_TOKEN" ;;
             fengshui) TOKEN="$FENGSHUI_TOKEN" ;;
             flow) TOKEN="$FLOW_TOKEN" ;;
             miracles) TOKEN="$MIRACLES_TOKEN" ;;
+            *) echo "❌ Unknown brand"; exit 1 ;;
           esac
           echo "Deleting ${POST_ID}..."
-          curl -s -X DELETE "https://graph.facebook.com/v21.0/${POST_ID}?access_token=${TOKEN}" | python3 -m json.tool
+          curl -s -X DELETE \
+            -H "Authorization: Bearer ${TOKEN}" \
+            "https://graph.facebook.com/v21.0/${POST_ID}" | python3 -m json.tool

@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import urllib.parse
 from pathlib import Path
 
 BASE_URL = "https://fengshuibalance.net"
@@ -16,6 +17,7 @@ GA4_SNIPPET = """<!-- Google tag (gtag.js) -->
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-30SJEY0LYC');
+  gtag('config', 'G-0ECKJR4VDH');
 </script>"""
 
 TAG_SECTION_TH = {
@@ -70,12 +72,69 @@ def meta_description(body: str, limit: int = 160) -> str:
     return clean[: limit - 3].rstrip() + "..."
 
 
+_YT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{6,20}$")
+_TIKTOK_ID_RE = re.compile(r"/video/(\d+)")
+
+
+def embed_url_for(video_url: str) -> str | None:
+    """Convert an allowlisted YouTube/Facebook/TikTok https URL to an embeddable iframe src."""
+    raw = (video_url or "").strip()
+    if not raw:
+        return None
+    parsed = urllib.parse.urlparse(raw)
+    if parsed.scheme != "https" or not parsed.netloc:
+        return None
+    host = parsed.netloc.lower().split(":")[0]
+
+    if host in {"youtube.com", "www.youtube.com", "m.youtube.com", "www.youtube-nocookie.com"}:
+        vid = ""
+        if parsed.path == "/watch":
+            vid = (urllib.parse.parse_qs(parsed.query).get("v") or [""])[0]
+        elif parsed.path.startswith(("/shorts/", "/embed/")):
+            parts = [p for p in parsed.path.split("/") if p]
+            vid = parts[1] if len(parts) >= 2 else ""
+        return f"https://www.youtube-nocookie.com/embed/{vid}" if _YT_ID_RE.fullmatch(vid) else None
+
+    if host == "youtu.be":
+        vid = parsed.path.strip("/").split("/")[0]
+        return f"https://www.youtube-nocookie.com/embed/{vid}" if _YT_ID_RE.fullmatch(vid) else None
+
+    if host in {"facebook.com", "www.facebook.com", "web.facebook.com", "m.facebook.com", "fb.watch"}:
+        return f"https://www.facebook.com/plugins/video.php?href={urllib.parse.quote(raw, safe='')}&show_text=false"
+
+    if host in {"tiktok.com", "www.tiktok.com"}:
+        match = _TIKTOK_ID_RE.search(parsed.path)
+        return f"https://www.tiktok.com/embed/v2/{match.group(1)}" if match else None
+
+    return None
+
+
+def render_video_embed(video_url: str, title: str) -> tuple[str, str | None]:
+    embed_src = embed_url_for(video_url)
+    if not embed_src:
+        return "", None
+    safe_src = html.escape(embed_src, quote=True)
+    safe_title = html.escape(title or "Fengshui Balance video", quote=True)
+    block = (
+        f'<div class="article-video-embed">'
+        f'<iframe src="{safe_src}" title="{safe_title}" loading="lazy" '
+        f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
+        f'allowfullscreen></iframe></div>\n'
+    )
+    return block, embed_src
+
+
 def render_article_html(article: dict, enrich) -> str:
     title = html.escape(article["title"])
     description = html.escape(meta_description(article.get("body", "")))
     article_url = f"{BASE_URL}/articles/{article['id']}.html"
-    image = article.get("image") or ""
-    og_image = f"{BASE_URL}/{image.lstrip('/')}" if image else BASE_URL
+    image = (article.get("image") or "").strip()
+    if image.startswith(("http://", "https://")):
+        og_image = image
+    elif image:
+        og_image = f"{BASE_URL}/{image.lstrip('/')}"
+    else:
+        og_image = BASE_URL
     date = html.escape(article.get("date") or "")
     eyebrow = html.escape(eyebrow_for(article))
     tag_row = html.escape(tag_label_row(article, enrich))
@@ -83,6 +142,9 @@ def render_article_html(article: dict, enrich) -> str:
     raw_body = article.get("body", "")
     body_html = render_body(raw_body)
     clean_body = re.sub(r"\s+", " ", (raw_body or "").strip())
+    video_url = (article.get("videoUrl") or "").strip()
+    video_html, embed_src = render_video_embed(video_url, article["title"])
+    robots_content = "index, follow, max-image-preview:large" if (len(clean_body) >= 120 or bool(embed_src)) else "noindex"
     summary_text = html.escape(meta_description(raw_body, limit=180)) if len(clean_body) > 220 else ""
     summary_html = f'<p class="article-callout">💡 สรุปใจความสำคัญ: {summary_text}</p>\n' if summary_text else ""
     tags = article.get("tags") or [article.get("category", "general")]
@@ -118,6 +180,20 @@ def render_article_html(article: dict, enrich) -> str:
         ],
     }
 
+    video_schema_tag = ""
+    if embed_src:
+        video_schema = {
+            "@context": "https://schema.org",
+            "@type": "VideoObject",
+            "name": article["title"],
+            "description": meta_description(article.get("body", "")),
+            "thumbnailUrl": og_image,
+            "uploadDate": article.get("date"),
+            "embedUrl": embed_src,
+            "contentUrl": video_url,
+        }
+        video_schema_tag = f'\n    <script type="application/ld+json">{json.dumps(video_schema, ensure_ascii=False)}</script>'
+
     return f"""<!doctype html>
 <html lang="th">
   <head>
@@ -127,7 +203,7 @@ def render_article_html(article: dict, enrich) -> str:
     <link rel="apple-touch-icon" href="../assets/favicon.svg">
     <link rel="shortcut icon" href="../assets/favicon.svg">
     <title>{title} | Fengshui Balance</title>
-    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="robots" content="{robots_content}">
     <meta name="description" content="{description}">
     <link rel="canonical" href="{article_url}">
     <link rel="alternate" hreflang="th" href="{article_url}">
@@ -141,7 +217,7 @@ def render_article_html(article: dict, enrich) -> str:
     <meta property="article:published_time" content="{date}">
     <meta property="article:section" content="{section_th}">
     <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
-    <script type="application/ld+json">{json.dumps(breadcrumb_schema, ensure_ascii=False)}</script>
+    <script type="application/ld+json">{json.dumps(breadcrumb_schema, ensure_ascii=False)}</script>{video_schema_tag}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Manrope:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+Thai:wght@700&display=swap" rel="stylesheet">
@@ -185,7 +261,7 @@ def render_article_html(article: dict, enrich) -> str:
             <span>📈 ความนิยม: {popularity}</span>
           </div>
         </header>
-        <div class="article-content" data-formatted="true" data-brand-linked="true">{summary_html}{body_html}</div>
+        <div class="article-content" data-formatted="true" data-brand-linked="true">{video_html}{summary_html}{body_html}</div>
         <div class="article-footer-cta">
           <h3>จัดปรับพื้นที่และสถาปัตยกรรมตามหลักฮวงจุ้ย</h3>
           <p>ให้คำปรึกษาและวิเคราะห์พื้นที่จริงสำหรับบ้าน คฤหาสน์ ออฟฟิศ และวางตำแหน่งศาลเจ้าที่/ตี่จู้ โดยอาจารย์สุภชัย วิวัฒนะประเสริฐ</p>
