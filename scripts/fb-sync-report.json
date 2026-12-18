@@ -1,12 +1,9 @@
 {
-  "added": 1,
-  "skipped_shared": 8,
-  "skipped_thin": {
-    "promo_or_schedule": 1,
-    "thin_video": 1
-  },
-  "checked": 75,
-  "pages_scanned": 3,
+  "added": 0,
+  "skipped_shared": 5,
+  "skipped_thin": {},
+  "checked": 50,
+  "pages_scanned": 2,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -14,17 +11,11 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161967,
+    "followers": 161973,
     "followersK": 161,
-    "updatedAt": "2026-12-18T07:30:17.107615+00:00",
+    "updatedAt": "2026-12-18T14:30:11.845158+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [
-    {
-      "id": "wei-6699",
-      "title": "ฤกษ์พิเศษสุดท้ายของปี",
-      "url": "https://www.facebook.com/1409584711201780/posts/1597155049111411"
-    }
-  ],
+  "articles": [],
   "dry_run": false
 }
