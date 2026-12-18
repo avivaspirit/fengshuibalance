@@ -31,14 +31,15 @@ body.nav-open{overflow:hidden}
 .site-nav .nav-cta{margin-top:10px;justify-content:center}
 }
 
-/* Yin-yang brand mark */
-/* Official 2027 Fengshui Balance brand mark */
+/* Brand mark — 2027 Fengshui Balance logo (gold Zhuge Liang on black disc) */
 .brand-mark{
   position:relative;
   flex-shrink:0;
   overflow:hidden;
   border-radius:50%;
-  background:#ffffff;
+  background:#0b0b0b;
+  border:1px solid rgba(184,152,110,0.9);
+  box-shadow:0 8px 20px rgba(27,67,50,0.18);
   font-size:0;
   line-height:0;
   color:transparent;
@@ -48,7 +49,8 @@ body.nav-open{overflow:hidden}
   display:block;
   width:100%;
   height:100%;
-  background:center/cover no-repeat url("assets/images/logo-fs-2027.png");
+  border-radius:50%;
+  background:center/contain no-repeat url("assets/logo-2027.webp?v=2027a");
 }
 
 /* Banyan Tree–inspired luxury wellness CI */
@@ -72,11 +74,7 @@ h1,h2,h3,.brand-promise p,.section-heading h2,.service-grid h3,.gallery figcapti
   box-shadow:none;
 }
 .brand strong{font-family:var(--font-serif);color:var(--ink)}
-.brand-mark{
-  border-color:rgba(184,152,110,0.45);
-  background:linear-gradient(145deg,var(--white),var(--stone));
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.7),0 8px 20px rgba(27,67,50,0.08);
-}
+
 .site-nav a,.language-toggle{
   font-size:14.5px;
   font-weight:700;

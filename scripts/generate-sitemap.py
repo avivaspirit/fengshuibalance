@@ -123,11 +123,26 @@ def url_entry(loc: str, lastmod: str, changefreq: str, priority: str) -> str:
 def build_main_sitemap() -> str:
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ]
     for path, priority, changefreq in STATIC_PAGES:
         loc = BASE_URL if not path else f"{BASE_URL}/{path}"
-        lines.append(url_entry(loc, TODAY, changefreq, priority))
+        if path:
+            lines.append(url_entry(loc, TODAY, changefreq, priority))
+        else:
+            # Homepage carries the 2027 brand logo as an image-sitemap entry so Google
+            # discovers the favicon / brand logo used in search results.
+            lines.append("  <url>")
+            lines.append(f"    <loc>{loc}</loc>")
+            lines.append(f"    <lastmod>{TODAY}</lastmod>")
+            lines.append(f"    <changefreq>{changefreq}</changefreq>")
+            lines.append(f"    <priority>{priority}</priority>")
+            lines.append("    <image:image>")
+            lines.append(f"      <image:loc>{BASE_URL}/assets/logo-512.png</image:loc>")
+            lines.append("      <image:title>Fengshui Balance 2027 logo</image:title>")
+            lines.append("    </image:image>")
+            lines.append("  </url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
 

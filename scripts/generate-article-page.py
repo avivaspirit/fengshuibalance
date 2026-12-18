@@ -199,9 +199,10 @@ def render_article_html(article: dict, enrich) -> str:
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="../assets/favicon.svg">
-    <link rel="shortcut icon" href="../assets/favicon.svg">
+    <link rel="icon" href="../assets/favicon.svg?v=2027a" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png?v=2027a" type="image/png" sizes="32x32">
+    <link rel="icon" href="../assets/favicon-192.png?v=2027a" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=2027a">
     <title>{title} | Fengshui Balance</title>
     <meta name="robots" content="{robots_content}">
     <meta name="description" content="{description}">
