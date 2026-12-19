@@ -1,9 +1,9 @@
 {
-  "added": 1,
-  "skipped_shared": 10,
+  "added": 0,
+  "skipped_shared": 6,
   "skipped_thin": {},
-  "checked": 75,
-  "pages_scanned": 3,
+  "checked": 50,
+  "pages_scanned": 2,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -11,17 +11,11 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161975,
+    "followers": 161974,
     "followersK": 161,
-    "updatedAt": "2026-12-19T07:12:15.669208+00:00",
+    "updatedAt": "2026-12-19T13:42:31.119515+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [
-    {
-      "id": "wei-6700",
-      "title": "เลขแดงมงคล เลขดำไม่มงคล",
-      "url": "https://www.facebook.com/reel/1614591867018661/"
-    }
-  ],
+  "articles": [],
   "dry_run": false
 }
