@@ -1,9 +1,11 @@
 {
-  "added": 0,
-  "skipped_shared": 6,
-  "skipped_thin": {},
-  "checked": 50,
-  "pages_scanned": 2,
+  "added": 1,
+  "skipped_shared": 9,
+  "skipped_thin": {
+    "thin_text": 1
+  },
+  "checked": 75,
+  "pages_scanned": 3,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -11,11 +13,17 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 161978,
+    "followers": 161989,
     "followersK": 161,
-    "updatedAt": "2026-12-19T20:53:27.651491+00:00",
+    "updatedAt": "2026-12-20T07:22:04.002207+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [],
+  "articles": [
+    {
+      "id": "wei-6701",
+      "title": "ประตูบ้านต้อง \"ผลักเข้า\" เพื่อรับทรัพย์",
+      "url": "https://www.facebook.com/reel/1188632297148538/"
+    }
+  ],
   "dry_run": false
 }
