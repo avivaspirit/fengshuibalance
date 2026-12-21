@@ -774,7 +774,7 @@ function ensureFullArticles() {
 
   loadingFullArticlesPromise = new Promise((resolve) => {
     const script = document.createElement("script");
-    script.src = "/articles-full.js?v=72af55f22d";
+    script.src = "/articles-full.js?v=41c0bab059";
     script.defer = true;
     script.onload = () => {
       if (Array.isArray(window.FENGSHUI_ARTICLES_FULL)) {

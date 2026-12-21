@@ -1,9 +1,7 @@
 {
-  "added": 1,
-  "skipped_shared": 8,
-  "skipped_thin": {
-    "thin_text": 1
-  },
+  "added": 2,
+  "skipped_shared": 9,
+  "skipped_thin": {},
   "checked": 75,
   "pages_scanned": 3,
   "backfill": false,
@@ -13,16 +11,21 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 162078,
+    "followers": 162128,
     "followersK": 162,
-    "updatedAt": "2026-12-21T03:06:29.151805+00:00",
+    "updatedAt": "2026-12-21T11:21:28.070273+00:00",
     "pageId": "367355370015900"
   },
   "articles": [
     {
-      "id": "wei-6702",
-      "title": "เข้าสู่ \"ฮวงจุ้ยยุค 9\" เต็มตัวแล้ว",
-      "url": "https://www.facebook.com/reel/1675761874583134/"
+      "id": "wei-6703",
+      "title": "ขอบคุณทุกท่าน ผลตอบรับดีกว่าที่คิด",
+      "url": "https://www.facebook.com/1409584711201780/posts/1600279895465593"
+    },
+    {
+      "id": "wei-6704",
+      "title": "เข้าสู่ \"ฮวงจุ้ยยุค 9\" เต็มตัวแล้ว (4 ก.พ. 2567 – 2586)",
+      "url": "https://www.facebook.com/1409584711201780/posts/1600407322119517"
     }
   ],
   "dry_run": false
