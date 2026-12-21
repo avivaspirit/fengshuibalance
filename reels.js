@@ -21,6 +21,19 @@
       caption: ""
     },
     {
+      id: "ep02",
+      ep: 2,
+      titleTh: "ทิศหัวนอน — หมุนเตียงตามทิศมงคลประจำปี ผิด",
+      titleEn: "Bed direction — rotating your bed to yearly lucky directions is wrong",
+      poster: "/assets/images/reels/ep02-wei-016.jpg",
+      video: BASE + "fs-reel-ep02-wei-016.mp4",
+      duration: 59,
+      date: "2026-12-21",
+      topicTh: "ทิศหัวนอน · ดวงชะตา",
+      topicEn: "Bed direction",
+      caption: ""
+    },
+    {
       id: "ep03",
       ep: 3,
       titleTh: "ประตูบ้านควรผลักเข้าหรือเปิดออก — คำตอบที่หลายคนเถียงกัน",
@@ -31,6 +44,19 @@
       date: "2026-12-20",
       topicTh: "ประตูบ้าน",
       topicEn: "Front door",
+      caption: ""
+    },
+    {
+      id: "ep04",
+      ep: 4,
+      titleTh: "บ้านตรงข้ามตั้งสิงโตหันมาที่เรา — ไม่ต้องสู้",
+      titleEn: "A lion statue faces your home — turn the enemy into a friend",
+      poster: "/assets/images/reels/ep04-wei-021.jpg",
+      video: BASE + "fs-reel-ep04-wei-021.mp4",
+      duration: 59,
+      date: "2026-12-21",
+      topicTh: "สิงโตคู่ตรงข้าม · แก้ปัญหา",
+      topicEn: "Facing lion statue",
       caption: ""
     },
     {

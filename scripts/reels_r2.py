@@ -26,11 +26,13 @@ REELS = {
         "EP01_ตลับเมตรฮวงจุ้ย-ขอบประตูหน้าต่างต้องตรงเลขแดงจริงไหม_wei-6668.mp4",
         "social/fengshui/reels/fs-reel-ep01-wei-6668.mp4",
     ),
+    "ep02": ("C:/Users/Re dmi/Desktop/EP02_ทิศหัวนอน_wei-016.mp4", "social/fengshui/reels/fs-reel-ep02-wei-016.mp4"),
     "ep03": (
         "C:/Users/Re dmi/.gemini/antigravity/scratch/tiktok-ai-workflow/out/endcard-updated/"
         "EP03_ประตูบ้านควร-ผลักเข้า-หรือ-เปิดออก-คำตอบที่หลายคนเถียงกั_wei-052.mp4",
         "social/fengshui/reels/fs-reel-ep03-wei-052.mp4",
     ),
+    "ep04": ("C:/Users/Re dmi/Desktop/EP04_สิงโตตรงข้าม_wei-021.mp4", "social/fengshui/reels/fs-reel-ep04-wei-021.mp4"),
     "ep06": ("C:/Users/Re dmi/Desktop/wei-088-EP06-final.mp4", "social/fengshui/reels/fs-reel-ep06-wei-088.mp4"),
     "ep07": ("C:/Users/Re dmi/Desktop/wei-054-CENTERED.mp4", "social/fengshui/reels/fs-reel-ep07-wei-054.mp4"),
     "ep08": ("C:/Users/Re dmi/Desktop/wei-127-CENTERED.mp4", "social/fengshui/reels/fs-reel-ep08-wei-127.mp4"),
