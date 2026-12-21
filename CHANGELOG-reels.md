@@ -1,5 +1,11 @@
 # Changelog — fengshuibalance.net
 
+## 2026-12-21 (later) — EP2 + EP4 added → 7 reels live
+
+**What:** Added EP2 (wei-016, ทิศหัวนอน 59s) + EP4 (wei-021, สิงโตคู่ตรงข้าม 59s) after owner's "โอเคแล้ว" (opened MP4s on Desktop for review first). Commit `3afb5e5a0`, deployed 52s. Verified live: 7 cards, posters all load (EP8 was just lazy-load, scrolls into view fine), EP2 video metadata loads 1080×1920 58.9s, 0 JS errors.
+
+**Why:** Complete the episode set — EP5 was never built (numbering skips 5 by design, matches pipeline numbering).
+
 ## 2026-12-21 — /reels page (TH + EN)
 
 **What:** New `/reels` page showing all FS video reels with a video lightbox, plus nav link on every page.
