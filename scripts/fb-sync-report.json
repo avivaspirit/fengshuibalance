@@ -1,9 +1,11 @@
 {
-  "added": 0,
-  "skipped_shared": 6,
-  "skipped_thin": {},
-  "checked": 50,
-  "pages_scanned": 2,
+  "added": 1,
+  "skipped_shared": 8,
+  "skipped_thin": {
+    "thin_text": 1
+  },
+  "checked": 75,
+  "pages_scanned": 3,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -11,11 +13,17 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 162045,
+    "followers": 162078,
     "followersK": 162,
-    "updatedAt": "2026-12-20T22:57:01.692279+00:00",
+    "updatedAt": "2026-12-21T03:06:29.151805+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [],
+  "articles": [
+    {
+      "id": "wei-6702",
+      "title": "เข้าสู่ \"ฮวงจุ้ยยุค 9\" เต็มตัวแล้ว",
+      "url": "https://www.facebook.com/reel/1675761874583134/"
+    }
+  ],
   "dry_run": false
 }
