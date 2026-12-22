@@ -1,11 +1,9 @@
 {
   "added": 0,
-  "skipped_shared": 8,
-  "skipped_thin": {
-    "empty_text": 1
-  },
-  "checked": 75,
-  "pages_scanned": 3,
+  "skipped_shared": 4,
+  "skipped_thin": {},
+  "checked": 50,
+  "pages_scanned": 2,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -13,9 +11,9 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 162231,
+    "followers": 162271,
     "followersK": 162,
-    "updatedAt": "2026-12-22T10:54:47.713564+00:00",
+    "updatedAt": "2026-12-22T18:29:49.448542+00:00",
     "pageId": "367355370015900"
   },
   "articles": [],
