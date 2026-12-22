@@ -1,9 +1,7 @@
 {
-  "added": 0,
+  "added": 3,
   "skipped_shared": 8,
-  "skipped_thin": {
-    "thin_text": 1
-  },
+  "skipped_thin": {},
   "checked": 75,
   "pages_scanned": 3,
   "backfill": false,
@@ -13,11 +11,27 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 162180,
+    "followers": 162199,
     "followersK": 162,
-    "updatedAt": "2026-12-21T20:34:48.703352+00:00",
+    "updatedAt": "2026-12-22T02:56:36.314357+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [],
+  "articles": [
+    {
+      "id": "wei-6705",
+      "title": "Case ที่เชียงของ",
+      "url": "https://www.facebook.com/1409584711201780/posts/1601077442052505"
+    },
+    {
+      "id": "wei-6706",
+      "title": "ตั้งเจ้าที่ต้อง \"หันตรงประตูหน้าบ้าน\" จริงหรือ?",
+      "url": "https://www.facebook.com/reel/1568514173007423/"
+    },
+    {
+      "id": "wei-6707",
+      "title": "วันนี้ เดินทางไปช่วยลูกค้าเลือกบ้าน ที่เขาใหญ่",
+      "url": "https://www.facebook.com/1409584711201780/posts/1601066902053559"
+    }
+  ],
   "dry_run": false
 }
