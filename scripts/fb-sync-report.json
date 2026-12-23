@@ -1,9 +1,9 @@
 {
-  "added": 0,
-  "skipped_shared": 4,
+  "added": 2,
+  "skipped_shared": 8,
   "skipped_thin": {},
-  "checked": 50,
-  "pages_scanned": 2,
+  "checked": 75,
+  "pages_scanned": 3,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -11,11 +11,22 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 162272,
+    "followers": 162280,
     "followersK": 162,
-    "updatedAt": "2026-12-23T00:03:11.654011+00:00",
+    "updatedAt": "2026-12-23T08:00:54.845060+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [],
+  "articles": [
+    {
+      "id": "wei-6708",
+      "title": "ยืนหน้าบ้านแล้วมองตรงไป คุณเห็นประตูหลังบ้านหรือกระจกครับ? จริงหรือไม่ที่เงินรั่วไหล?",
+      "url": "https://www.facebook.com/reel/3706756606155643/"
+    },
+    {
+      "id": "wei-6709",
+      "title": "เดือนหน้าตรุษจีนแล้ว ใครจะตั้งหรือเปลี่ยน ตี่จู้",
+      "url": "https://www.facebook.com/1409584711201780/posts/1602568555236727"
+    }
+  ],
   "dry_run": false
 }
