@@ -1,9 +1,7 @@
 {
   "added": 1,
-  "skipped_shared": 10,
-  "skipped_thin": {
-    "thin_text": 1
-  },
+  "skipped_shared": 9,
+  "skipped_thin": {},
   "checked": 75,
   "pages_scanned": 3,
   "backfill": false,
@@ -13,16 +11,16 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 162293,
+    "followers": 162304,
     "followersK": 162,
-    "updatedAt": "2026-12-24T04:06:05.625091+00:00",
+    "updatedAt": "2026-12-24T12:57:08.132221+00:00",
     "pageId": "367355370015900"
   },
   "articles": [
     {
-      "id": "wei-6711",
-      "title": "จากขั้นบันไดล่างสุด มองตรงไปเห็นประตูบานไหนครับ? ทำให้เสียทรัพย์จริงหรือ?",
-      "url": "https://www.facebook.com/reel/1187521737345861/"
+      "id": "wei-6712",
+      "title": "บันไดตรงประตูบ้าน",
+      "url": "https://www.facebook.com/1409584711201780/posts/1603789931781256"
     }
   ],
   "dry_run": false
