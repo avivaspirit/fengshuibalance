@@ -1,42 +1,53 @@
 # -*- coding: utf-8 -*-
-"""Fixed-key R2 upload for fengshuibalance.net /reels page.
+"""Fixed-key R2 upload for fengshuibalance.net /reels (all episodes from captions-data.js).
 
-Each reel gets a STABLE object key:  social/fengshui/reels/fs-reel-<ep>-<slug>.mp4
-so the site's reels.js never changes URLs when a video is re-uploaded.
+Each reel gets a STABLE object key:  social/fengshui/reels/<id>-<slug>.mp4
+Idempotent: skips keys already on R2 with matching Content-Length.
 
 Usage:
     python scripts/reels_r2.py --check     # HEAD each key, report size/status
-    python scripts/reels_r2.py             # upload (PUT) all reels to fixed keys
+    python scripts/reels_r2.py             # upload missing/changed reels to R2
 """
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import hmac
+import json
 import os
+import re
 import sys
-import urllib.request
 import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 ENV_FILE = Path("C:/Users/Re dmi/mac-secrets-vault/secrets/social.env")
+CAPTIONS_JS = Path("C:/Users/Re dmi/.gemini/antigravity/scratch/fengshui-reels-captions/captions-data.js")
+DRIVE_DIR = Path(r"G:\My Drive\VDO reels\1.Fengshui Balance")
+LOCAL_41_45 = Path("C:/Users/Re dmi/Documents/Codex/2026-12-23/fs/outputs/EP41-45")
 
-# ep -> (local file, fixed R2 key)
-REELS = {
-    "ep01": (
-        "C:/Users/Re dmi/.gemini/antigravity/scratch/tiktok-ai-workflow/out/endcard-updated/"
-        "EP01_ตลับเมตรฮวงจุ้ย-ขอบประตูหน้าต่างต้องตรงเลขแดงจริงไหม_wei-6668.mp4",
-        "social/fengshui/reels/fs-reel-ep01-wei-6668.mp4",
-    ),
-    "ep02": ("C:/Users/Re dmi/Desktop/EP02_ทิศหัวนอน_wei-016.mp4", "social/fengshui/reels/fs-reel-ep02-wei-016.mp4"),
-    "ep03": (
-        "C:/Users/Re dmi/.gemini/antigravity/scratch/tiktok-ai-workflow/out/endcard-updated/"
-        "EP03_ประตูบ้านควร-ผลักเข้า-หรือ-เปิดออก-คำตอบที่หลายคนเถียงกั_wei-052.mp4",
-        "social/fengshui/reels/fs-reel-ep03-wei-052.mp4",
-    ),
-    "ep04": ("C:/Users/Re dmi/Desktop/EP04_สิงโตตรงข้าม_wei-021.mp4", "social/fengshui/reels/fs-reel-ep04-wei-021.mp4"),
-    "ep06": ("C:/Users/Re dmi/Desktop/wei-088-EP06-final.mp4", "social/fengshui/reels/fs-reel-ep06-wei-088.mp4"),
-    "ep07": ("C:/Users/Re dmi/Desktop/wei-054-CENTERED.mp4", "social/fengshui/reels/fs-reel-ep07-wei-054.mp4"),
-    "ep08": ("C:/Users/Re dmi/Desktop/wei-127-CENTERED.mp4", "social/fengshui/reels/fs-reel-ep08-wei-127.mp4"),
-}
+
+def load_reels() -> list[tuple[str, Path, str]]:
+    """Return [(id, local_mp4_path, r2_key), ...] from captions-data.js."""
+    txt = CAPTIONS_JS.read_text(encoding="utf-8")
+    m = re.search(r"(\[\s*\{.*\}\s*\])", txt, re.S)
+    if not m:
+        raise RuntimeError(f"Could not parse array in {CAPTIONS_JS}")
+    items = json.loads(m.group(1))
+    clips_dir = DRIVE_DIR / "Fengshui Balance Reels Clip"
+    if not clips_dir.is_dir():
+        clips_dir = DRIVE_DIR / "Clips"
+
+    out = []
+    for x in items:
+        df = x.get("driveFile", "")
+        src = None
+        for cand in (clips_dir / df, DRIVE_DIR / df, LOCAL_41_45 / df):
+            if df and cand.is_file():
+                src = cand
+                break
+        key = f"social/fengshui/reels/{x['id']}-{x['slug']}.mp4"
+        out.append((x["id"], src, key))
+    return out
 
 
 def load_env():
@@ -57,6 +68,17 @@ def load_env():
 
 
 ENV = load_env()
+
+
+def head_r2_size(url: str) -> int | None:
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            if r.status == 200:
+                return int(r.headers.get("Content-Length", -1))
+    except Exception:
+        return None
+    return None
 
 
 def put_r2(path: Path, key: str) -> str | None:
@@ -113,28 +135,37 @@ def put_r2(path: Path, key: str) -> str | None:
     return f"{ENV['R2_PUBLIC_BASE'].rstrip('/')}/{key}"
 
 
+def sync_one(ep: str, p: Path | None, key: str, base: str, check: bool) -> tuple[str, str]:
+    if p is None or not p.exists():
+        return (ep, f"MISSING LOCAL FILE for {key}")
+    url = f"{base}/{key}"
+    local_sz = p.stat().st_size
+    r2_sz = head_r2_size(url)
+    if r2_sz == local_sz:
+        return (ep, f"OK (already synced {local_sz} bytes) {url}")
+    if check:
+        return (ep, f"NEEDS UPLOAD (r2={r2_sz}, local={local_sz}) {url}")
+    uploaded = put_r2(p, key)
+    if uploaded:
+        return (ep, f"UPLOADED ({local_sz/1024/1024:.1f} MB) {uploaded}")
+    return (ep, f"FAILED upload {key}")
+
+
 def main():
     check = "--check" in sys.argv
     base = ENV.get("R2_PUBLIC_BASE", "").rstrip("/")
-    for ep, (src, key) in REELS.items():
-        p = Path(src)
-        if not p.exists():
-            print(f"{ep}: LOCAL FILE MISSING: {src}")
-            continue
-        if check:
-            url = f"{base}/{key}"
-            req = urllib.request.Request(url, method="HEAD")
-            try:
-                with urllib.request.urlopen(req, timeout=20) as r:
-                    same = int(r.headers.get("Content-Length", 0)) == p.stat().st_size
-                    print(f"{ep}: HTTP {r.status} {r.headers.get('Content-Length')} bytes "
-                          f"(local {p.stat().st_size}, match={same}) {url}")
-            except Exception as e:
-                print(f"{ep}: NOT UPLOADED ({e.__class__.__name__}) {url}")
-            continue
-        url = put_r2(p, key)
-        print(f"{ep}: {url}")
-    return 0
+    reels = load_reels()
+    # ponytail: 4 concurrent uploads keeps memory bounded (~250MB peak) without multipart complexity
+    failures = 0
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futs = [pool.submit(sync_one, ep, p, key, base, check) for ep, p, key in reels]
+        results = [f.result() for f in as_completed(futs)]
+    for ep, msg in sorted(results):
+        print(f"{ep}: {msg}")
+        if msg.startswith(("MISSING", "FAILED")):
+            failures += 1
+    print(f"\nTotal: {len(results)} reels, failures={failures}")
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

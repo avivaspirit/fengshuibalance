@@ -1,109 +1,47 @@
-/* Fengshui Balance — /reels renderer + lightbox (v20261221a)
-   Data lives in reels.js (window.FENGSHUI_REELS). Renders bilingual cards
-   (data-en/data-th so script.js language toggle keeps working), a video
-   lightbox, and VideoObject JSON-LD for SEO. */
+/* Fengshui Balance — /reels interactive controller (v20261224a)
+   Works with SSR pre-rendered cards in reels.html / en/reels.html (so crawlers
+   and AI engines read all 45 titles, captions, and VideoObject JSON-LD without JS).
+   Handles lightbox playback, search, and category filter chips. */
 (function () {
   "use strict";
 
   var reels = window.FENGSHUI_REELS || [];
+  var byId = {};
+  reels.forEach(function (r) { byId[r.id] = r; });
+
   var grid = document.querySelector("[data-reels-grid]");
   var lightbox = document.querySelector("[data-reels-lightbox]");
   if (!grid || !lightbox) return;
 
-  var PLAY_SVG =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-    '<path d="M8 5.5v13a1 1 0 0 0 1.53.85l10.2-6.5a1 1 0 0 0 0-1.7L9.53 4.65A1 1 0 0 0 8 5.5z"/></svg>';
-  var CLOCK_SVG =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>';
-
-  function fmtDur(sec) {
-    sec = Math.round(sec);
-    var m = Math.floor(sec / 60);
-    var s = sec % 60;
-    return (m > 0 ? m + ":" : "0:") + String(s).padStart(2, "0");
-  }
-
-  function el(tag, cls, html) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (html != null) n.innerHTML = html;
-    return n;
-  }
-
-  function card(reel) {
-    var art = el("article", "reel-card");
-    var btn = el("button", "reel-card__link");
-    btn.type = "button";
-    btn.setAttribute("aria-label", (reel.titleTh || "") + " — ดูรีล");
-
-    var media = el("div", "reel-card__media");
-    var img = el("img");
-    img.src = reel.poster;
-    img.alt = "ปกรีล " + (reel.titleTh || "");
-    img.loading = "lazy";
-    img.decoding = "async";
-    media.appendChild(img);
-
-    var ep = el("span", "reel-card__ep", "EP" + reel.ep);
-    media.appendChild(ep);
-
-    var play = el("span", "reel-card__play", PLAY_SVG);
-    play.setAttribute("aria-hidden", "true");
-    media.appendChild(play);
-
-    var meta = el("span", "reel-card__dur", CLOCK_SVG + " " + fmtDur(reel.duration));
-    media.appendChild(meta);
-
-    btn.appendChild(media);
-
-    var body = el("div", "reel-card__body");
-    var title = el("h3", "reel-card__title");
-    title.setAttribute("data-en", reel.titleEn || reel.titleTh);
-    title.setAttribute("data-th", reel.titleTh);
-    title.textContent = reel.titleTh;
-    body.appendChild(title);
-
-    var facts = el("p", "reel-card__facts");
-    var topic = el("span", "reel-card__topic");
-    topic.setAttribute("data-en", reel.topicEn || reel.topicTh);
-    topic.setAttribute("data-th", reel.topicTh);
-    topic.textContent = reel.topicTh;
-    facts.appendChild(topic);
-    facts.appendChild(document.createTextNode(" · " + reel.date));
-    body.appendChild(facts);
-
-    if (reel.caption) {
-      var cap = el("p", "reel-card__caption");
-      cap.setAttribute("data-en", reel.caption);
-      cap.setAttribute("data-th", reel.caption);
-      cap.textContent = reel.caption;
-      body.appendChild(cap);
-    }
-
-    btn.appendChild(body);
-    btn.addEventListener("click", function () {
-      openLightbox(reel);
-    });
-    art.appendChild(btn);
-    return art;
-  }
-
   var lbVideo = lightbox.querySelector("[data-reels-video]");
   var lbTitle = lightbox.querySelector("[data-reels-title]");
   var lbCaption = lightbox.querySelector("[data-reels-caption]");
+  var lbWatch = lightbox.querySelector("[data-reels-watch]");
+  var lbArticle = lightbox.querySelector("[data-reels-article]");
 
   function openLightbox(reel) {
+    if (!reel) return;
     lbVideo.src = reel.video;
     lbVideo.poster = reel.poster;
-    lbTitle.setAttribute("data-en", reel.titleEn || reel.titleTh);
-    lbTitle.setAttribute("data-th", reel.titleTh);
     lbTitle.textContent = reel.titleTh;
-    if (reel.caption) {
-      lbCaption.textContent = reel.caption;
+    var text = reel.captionClean || reel.caption || "";
+    if (text) {
+      lbCaption.textContent = text;
       lbCaption.hidden = false;
     } else {
       lbCaption.hidden = true;
+    }
+    if (lbWatch && reel.watchUrl) {
+      lbWatch.href = reel.watchUrl;
+      lbWatch.hidden = false;
+    }
+    if (lbArticle) {
+      if (reel.articleUrl) {
+        lbArticle.href = reel.articleUrl;
+        lbArticle.hidden = false;
+      } else {
+        lbArticle.hidden = true;
+      }
     }
     lightbox.classList.add("is-open");
     lightbox.removeAttribute("hidden");
@@ -123,47 +61,54 @@
     document.body.style.overflow = "";
   }
 
+  grid.addEventListener("click", function (e) {
+    var trigger = e.target.closest("[data-open-reel]");
+    if (!trigger) return;
+    e.preventDefault();
+    openLightbox(byId[trigger.getAttribute("data-open-reel")]);
+  });
+
   lightbox.querySelector("[data-reels-close]").addEventListener("click", closeLightbox);
   lightbox.querySelector("[data-reels-backdrop]").addEventListener("click", closeLightbox);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !lightbox.hidden) closeLightbox();
   });
-  lbVideo.addEventListener("ended", function () {
-    /* keep open — let the user replay or close */
-  });
 
-  reels.forEach(function (r) {
-    grid.appendChild(card(r));
-  });
+  // Search + category filter
+  var search = document.querySelector("[data-reels-search]");
+  var chipsWrap = document.querySelector("[data-reels-chips]");
+  var emptyEl = document.querySelector("[data-reels-empty]");
+  var cards = Array.prototype.slice.call(grid.querySelectorAll(".reel-card"));
+  var activeCat = "all";
 
-  /* VideoObject JSON-LD from the same data — single source of truth */
-  try {
-    var origin = location.origin;
-    var items = reels.map(function (r, i) {
-      var posterUrl = r.poster.charAt(0) === "/" ? origin + r.poster : origin + "/" + r.poster;
-      return {
-        "@type": "ListItem",
-        position: i + 1,
-        item: {
-          "@type": "VideoObject",
-          name: r.titleTh,
-          description: r.caption || r.titleTh,
-          thumbnailUrl: posterUrl,
-          uploadDate: r.date,
-          duration: "PT" + r.duration + "S",
-          contentUrl: r.video,
-          embedUrl: origin + "/reels.html"
-        }
-      };
+  function applyFilter() {
+    var q = (search && search.value ? search.value.trim().toLowerCase() : "");
+    var shown = 0;
+    cards.forEach(function (card) {
+      var id = card.getAttribute("data-reel-id");
+      var r = byId[id] || {};
+      var cat = card.getAttribute("data-cat") || "";
+      var catOk = activeCat === "all" || cat === activeCat;
+      var hay = ((r.titleTh || "") + " " + (r.topicTh || "") + " " + (r.caption || "")).toLowerCase();
+      var qOk = !q || hay.indexOf(q) !== -1;
+      var vis = catOk && qOk;
+      card.style.display = vis ? "" : "none";
+      if (vis) shown++;
     });
-    var ld = document.createElement("script");
-    ld.type = "application/ld+json";
-    ld.textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "ItemList",
-      name: "รีลส์ฮวงจุ้ย Fengshui Balance",
-      itemListElement: items
+    if (emptyEl) emptyEl.hidden = shown > 0;
+  }
+
+  if (search) search.addEventListener("input", applyFilter);
+  if (chipsWrap) {
+    chipsWrap.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-cat-filter]");
+      if (!btn) return;
+      chipsWrap.querySelectorAll("[data-cat-filter]").forEach(function (b) {
+        b.classList.remove("is-active");
+      });
+      btn.classList.add("is-active");
+      activeCat = btn.getAttribute("data-cat-filter") || "all";
+      applyFilter();
     });
-    document.head.appendChild(ld);
-  } catch (e) {}
+  }
 })();

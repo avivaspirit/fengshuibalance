@@ -18,6 +18,7 @@ STATIC_PAGES = [
     ("ajarn-suppachai.html", "0.9", "monthly"),
     ("ajarn-grianggrai.html", "0.8", "monthly"),
     ("articles.html", "0.9", "weekly"),
+    ("reels.html", "0.9", "weekly"),
     ("brand-portfolio.html", "0.7", "monthly"),
     # English versions
     ("en/index.html", "0.9", "weekly"),
@@ -25,6 +26,7 @@ STATIC_PAGES = [
     ("en/ajarn-suppachai.html", "0.8", "monthly"),
     ("en/ajarn-grianggrai.html", "0.7", "monthly"),
     ("en/articles.html", "0.8", "weekly"),
+    ("en/reels.html", "0.8", "weekly"),
     ("en/brand-portfolio.html", "0.6", "monthly"),
 ]
 
@@ -188,6 +190,7 @@ def build_sitemap_index() -> str:
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"  <sitemap><loc>{BASE_URL}/sitemap-main.xml</loc><lastmod>{TODAY}</lastmod></sitemap>\n"
+        f"  <sitemap><loc>{BASE_URL}/sitemap-reels.xml</loc><lastmod>{TODAY}</lastmod></sitemap>\n"
         f"  <sitemap><loc>{BASE_URL}/sitemap-articles.xml</loc><lastmod>{TODAY}</lastmod></sitemap>\n"
         "</sitemapindex>\n"
     )
