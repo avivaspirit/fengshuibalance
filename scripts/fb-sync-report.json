@@ -1,9 +1,11 @@
 {
-  "added": 0,
-  "skipped_shared": 6,
-  "skipped_thin": {},
-  "checked": 50,
-  "pages_scanned": 2,
+  "added": 1,
+  "skipped_shared": 8,
+  "skipped_thin": {
+    "empty_text": 1
+  },
+  "checked": 75,
+  "pages_scanned": 3,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -11,11 +13,17 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 162330,
+    "followers": 162337,
     "followersK": 162,
-    "updatedAt": "2026-12-25T23:37:49.877156+00:00",
+    "updatedAt": "2026-12-26T03:49:28.818117+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [],
+  "articles": [
+    {
+      "id": "wei-6717",
+      "title": "ห้องนอนคุณตอนนี้ มีกระจกส่องเตียง",
+      "url": "https://www.facebook.com/reel/1946503286332007/"
+    }
+  ],
   "dry_run": false
 }
