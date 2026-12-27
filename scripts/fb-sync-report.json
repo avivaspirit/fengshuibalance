@@ -1,9 +1,9 @@
 {
-  "added": 0,
-  "skipped_shared": 6,
+  "added": 1,
+  "skipped_shared": 8,
   "skipped_thin": {},
-  "checked": 50,
-  "pages_scanned": 2,
+  "checked": 75,
+  "pages_scanned": 3,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -11,11 +11,17 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 162373,
+    "followers": 162381,
     "followersK": 162,
-    "updatedAt": "2026-12-26T21:13:07.640328+00:00",
+    "updatedAt": "2026-12-27T07:57:58.650334+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [],
+  "articles": [
+    {
+      "id": "wei-6718",
+      "title": "ถ้าร้านเดิมเริ่มขายได้น้อยลง",
+      "url": "https://www.facebook.com/reel/1737447301224306/"
+    }
+  ],
   "dry_run": false
 }
