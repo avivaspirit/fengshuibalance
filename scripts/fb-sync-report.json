@@ -1,11 +1,9 @@
 {
-  "added": 1,
-  "skipped_shared": 8,
-  "skipped_thin": {
-    "thin_text": 2
-  },
-  "checked": 75,
-  "pages_scanned": 3,
+  "added": 0,
+  "skipped_shared": 7,
+  "skipped_thin": {},
+  "checked": 50,
+  "pages_scanned": 2,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -18,12 +16,6 @@
     "updatedAt": "2026-12-29T14:12:58.025908+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [
-    {
-      "id": "wei-6720",
-      "title": "คุณเคยหมุนเตียงตามทิศมงคลประจำปีไหมครับ",
-      "url": "https://www.facebook.com/reel/1120345944363223/"
-    }
-  ],
+  "articles": [],
   "dry_run": false
 }
