@@ -1,9 +1,9 @@
 {
-  "added": 0,
-  "skipped_shared": 7,
+  "added": 1,
+  "skipped_shared": 8,
   "skipped_thin": {},
-  "checked": 50,
-  "pages_scanned": 2,
+  "checked": 75,
+  "pages_scanned": 3,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -11,11 +11,17 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 162406,
+    "followers": 162404,
     "followersK": 162,
-    "updatedAt": "2026-12-31T00:44:25.597712+00:00",
+    "updatedAt": "2026-12-31T08:47:09.391748+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [],
+  "articles": [
+    {
+      "id": "wei-6722",
+      "title": "ปี 2570 คุณกำลังวางแผนเปิดร้านหรือขึ้นบ้านใหม่หรือไม่?",
+      "url": "https://www.facebook.com/reel/1869195227346033/"
+    }
+  ],
   "dry_run": false
 }
