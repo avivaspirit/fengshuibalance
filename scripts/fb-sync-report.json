@@ -1,9 +1,9 @@
 {
-  "added": 0,
-  "skipped_shared": 9,
+  "added": 1,
+  "skipped_shared": 11,
   "skipped_thin": {},
-  "checked": 50,
-  "pages_scanned": 2,
+  "checked": 75,
+  "pages_scanned": 3,
   "backfill": false,
   "token": {
     "page_name": "Fengshui Balance - ฮวงจุ้ย สมดุลแห่งธรรมชาติ",
@@ -11,11 +11,17 @@
     "warning": null
   },
   "page_stats": {
-    "followers": 162402,
+    "followers": 162405,
     "followersK": 162,
-    "updatedAt": "2027-01-02T02:20:01.828629+00:00",
+    "updatedAt": "2027-01-02T10:58:13.130112+00:00",
     "pageId": "367355370015900"
   },
-  "articles": [],
+  "articles": [
+    {
+      "id": "wei-6723",
+      "title": "แขวน \"ภาพม้า 8 ตัว\" ต้องหันหัวไปทางซ้ายหรือขวา?",
+      "url": "https://www.facebook.com/reel/1984596165603920/"
+    }
+  ],
   "dry_run": false
 }
